@@ -1,6 +1,6 @@
-![TavernLink · 酒館快連](docs/banner.png)
+![TavernLink · 領域展開](docs/banner.png)
 
-# TavernLink · 酒館快連
+# TavernLink · 領域展開
 
 TavernLink 是一款 macOS 快速拔線工具，專為《爐石戰記》英雄戰場（旅店戰場）設計。點擊懸浮按鈕或按 **⌥ Option + D**，即可暫時中斷對戰連線。
 
