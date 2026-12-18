@@ -2,6 +2,12 @@
 
 英雄戰場用的 macOS 懸浮按鈕。按鈕會跟著爐石視窗移動，切換到其他 App 時自動隱藏。可獨立使用，也可以和 HSTracker 一起開啟。
 
+![酒館快連懸浮按鈕的三種狀態，依序為啟用、拔線、處理中](docs/buttons.png)
+
+**[下載 TavernLink v0.2.1（Apple Silicon · ZIP）](https://github.com/LinCheAn/TavernLink/releases/download/v0.2.1/TavernLink-v0.2.1-arm64.zip)** · [版本說明與 SHA-256](https://github.com/LinCheAn/TavernLink/releases/tag/v0.2.1)
+
+解壓縮後，將 TavernLink.app 拖到「應用程式」。下載版使用本機簽章，未經 Apple 公證，macOS 可能阻擋開啟。也可依下方步驟自行建置。
+
 > **使用風險**　工具會嘗試中斷目前的對戰連線，可能導致無法重連、輸掉對戰或帳號遭處分。請先確認遊戲規範。這是非官方工具，無法保證跳過戰鬥動畫。
 
 ## 在 Mac 上建置 0.2.1
