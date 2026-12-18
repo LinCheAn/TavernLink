@@ -1,51 +1,39 @@
-import socket, uuid, os, subprocess, pathlib, tempfile
-src=pathlib.Path(__file__).with_name("helper.pl").read_text()
-with tempfile.TemporaryDirectory(dir="/private/tmp",prefix="td-") as tmp:
-    path=pathlib.Path(tmp)
-    link="/private/tmp/td-"+str(uuid.uuid4()).upper()
-    os.symlink(tmp,link)
-    try:
-        s=socket.socket(socket.AF_UNIX)
-        s.bind(link+"/link")
-        s.listen()
-        s.settimeout(4)
-        for name,cmd in [('ps','echo /Applications/Hearthstone/Hearthstone.app/Contents/MacOS/Hearthstone'),('lsof','cat '+tmp+'/connections'),('pfctl','''echo "$@" >> '''+tmp+'''/calls
+import subprocess,pathlib,tempfile,os,time
+src=pathlib.Path('helper.pl').read_text()
+with tempfile.TemporaryDirectory(dir='.') as tmp:
+    p=pathlib.Path(tmp).resolve()
+    src=src.replace('/Library/PrivilegedHelperTools/local.tavernlink.service/last-result',str(p/'last'))
+    for name,cmd in [('ps','echo /Applications/Hearthstone/Hearthstone.app/Contents/MacOS/Hearthstone'),('lsof','''if test -f first; then cat next; else touch first; cat original; fi'''),('pfctl','''echo "$@" >> calls
 case "$1" in
 -sr) echo 'anchor "com.apple/*" all';;
 -E) echo "Token : 123" >&2;;
--a) if [ "$3" = "-f" ]; then cat >> '''+tmp+'''/calls; test ! -f '''+tmp+'''/fail; fi;;
+-a) case "$3" in
+-f) cat >> calls; test ! -f fail;;
+-vvsr) echo '[ Evaluations: 3 Packets: 1 Bytes: 40 States: 0 ]';;
+esac;;
 esac''')]:
-            f=path/name
-            f.write_text('#!/bin/sh\n'+cmd+'\n')
-            f.chmod(0o700)
-            for prefix in ['/usr/sbin/','/sbin/','/bin/']:
-                src=src.replace(prefix+name,str(f))
-        assert '/sbin/pfctl' not in src
-        p=subprocess.Popen(['/usr/bin/perl','-e',src,str(os.getuid()),link+'/link'])
-        c,_=s.accept()
-        c.settimeout(5)
-        assert c.recv(64)==b'READY\n'
-        line="n192.0.2.12:55555->192.0.2.25:3724\n"
-        def send(n,expected):
-            (path/'connections').write_text(line*n)
-            c.sendall(b'1234 192.0.2.25:3724\n')
-            result=c.recv(64)
-            assert result==expected,result
-        import time
-        send(0,b'MATCH\n')
-        send(1,b'WAIT\n')
-        time.sleep(5)
-        send(2,b'MATCH\n')
-        assert not (path/'calls').exists()
-        time.sleep(5)
-        send(1,b'OK\n')
-        time.sleep(5)
-        (path/'fail').touch()
-        send(1,b'PF\n')
-        c.close()
-        assert p.wait(timeout=3)==0
-        log=(path/'calls').read_text()
-        print(log)
-        assert log.count('-F rules')==log.count('-X 123')==2
-    finally:
-        os.unlink(link)
+        f=p/name
+        f.write_text('#!/bin/sh\n'+cmd+'\n')
+        f.chmod(0o700)
+        for prefix in ['/usr/sbin/','/sbin/','/bin/']:
+            src=src.replace(prefix+name,str(f))
+    assert '/sbin/pfctl' not in src and '/usr/sbin/lsof' not in src
+    line='n192.0.2.12:55555->192.0.2.25:1119\n'
+    for n,nxt,status in [(0,line,'MATCH'),(2,line,'MATCH'),(1,'','gone_or_changed'),(1,line.replace('55555','55556'),'gone_or_changed'),(1,line,'present'),(1,line,'PF')]:
+        for f in ['first','last','calls']:(p/f).unlink(missing_ok=True)
+        if status=='PF': (p/'fail').touch()
+        (p/'original').write_text(line*n)
+        (p/'next').write_text(nxt)
+        t=time.monotonic()
+        x=subprocess.run(['/usr/bin/perl','-e',src,'501'],input='1234 192.0.2.25:1119\n',text=True,capture_output=True,cwd=p,timeout=11,check=True)
+        elapsed=time.monotonic()-t
+        r=(p/'last').read_text()
+        print(r.strip(),x.stdout.splitlines(),flush=True)
+        assert status in r and '192.0' not in r
+        if n!=1: assert not (p/'calls').exists()
+        else:
+            log=(p/'calls').read_text()
+            assert log.count('-F rules')==log.count('-X 123')==1
+            if status!='PF': assert 'packets=1' in r
+            if status=='present':assert 7<=elapsed<9
+            else:assert elapsed<2

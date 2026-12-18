@@ -1,12 +1,9 @@
 use strict;
 use warnings;
-use IO::Socket::UNIX;
-use IO::Select;
-use Time::HiRes qw(sleep);
-my ($uid,$path)=@ARGV;
-die unless $uid =~ /^[1-9][0-9]*$/ && $path =~ m{^/private/tmp/td-[A-F0-9-]{36}/link$};
-my $sock=IO::Socket::UNIX->new(Peer=>$path) or die "socket";
-$sock->autoflush(1);
+use Time::HiRes qw(sleep clock_gettime CLOCK_MONOTONIC);
+my ($uid)=@ARGV;
+die unless $uid =~ /\A[1-9][0-9]{0,8}\z/;
+$|=1;
 my $anchor="com.apple/tavern-$uid-$$";
 my $pf='/sbin/pfctl';
 my ($token,$loaded);
@@ -35,6 +32,16 @@ sub target {
     }
     return @found==1 ? $found[0] : undef;
 }
+my ($outcome,$hits,$elapsed);
+sub now { return clock_gettime(CLOCK_MONOTONIC) }
+sub record {
+    my ($status)=@_;
+    my $file='/Library/PrivilegedHelperTools/local.tavernlink.service/last-result';
+    open(my $fh,'>',$file) or return;
+    chmod 0644,$file;
+    printf $fh "time=%d status=%s original=%s packets=%s duration=%.2f\n",time,$status,$outcome,$hits,$elapsed;
+    close $fh;
+}
 sub pulse {
     my ($pid,$remote)=@_;
     my $exe=`/bin/ps -p $pid -o comm=`;
@@ -51,18 +58,32 @@ sub pulse {
     $loaded=1;
     print $pipe $rule;
     close($pipe) or return "PF";
-    sleep(1.8);
+    my $start=now();
+    my $deadline=$start+7;
+    $outcome="present";
+    while (now()<$deadline) {
+        my $left=$deadline-now();
+        sleep($left<0.45 ? $left : 0.45) if $left>0;
+        last if now()>=$deadline;
+        my @current=`/usr/sbin/lsof -nP -a -p $pid -u $uid -i4TCP -sTCP:ESTABLISHED -Fn`;
+        if ($? != 0) { $outcome="unknown"; last }
+        my $same=target($remote,@current);
+        if (!defined($same) || $same ne $rule) { $outcome="gone_or_changed"; last }
+    }
+    my $stats=`/sbin/pfctl -a $anchor -vvsr 2>/dev/null`;
+    $hits=$1 if $?==0 && $stats =~ /Packets:\s*(\d+)/i;
+    $elapsed=now()-$start;
     return "OK";
 }
-print $sock "READY\n";
-my $sel=IO::Select->new($sock);
+print "READY\n" or exit;
 my $last=0;
-while ($sel->can_read(7200)) {
-    my $line=<$sock> // last;
+while (defined(my $line=<STDIN>)) {
     last unless $line =~ /^([1-9]\d{0,6}) ((?:\d{1,3}\.){3}\d{1,3}:(?:1119|3724))\n\z/;
     my ($pid,$remote)=($1,$2);
+    ($outcome,$hits,$elapsed)=("unchecked","unknown",0);
     my $status=time-$last<5 ? "WAIT" : pulse($pid,$remote);
     $last=time;
-    if (!cleanup()) { print $sock "CLEAN\n"; last }
-    print $sock "$status\n" or last;
+    if (!cleanup()) { record("CLEAN"); print "CLEAN\n"; last }
+    record($status) unless $status eq "WAIT";
+    print "$status\n" or last;
 }

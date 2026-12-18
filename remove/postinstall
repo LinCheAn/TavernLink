@@ -1,0 +1,20 @@
+#!/bin/bash
+set -eu
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+test "$3" = /
+id=local.tavernlink.service
+root=/Library/PrivilegedHelperTools/$id
+plist=/Library/LaunchDaemons/$id.plist
+app=/Applications/TavernLink.app
+test -f "$root/app-installed"
+if [ -e "$app" ]; then
+    test "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" = local.tavernlink.mac.serviceclient
+fi
+owner=$(plutil -extract ProgramArguments.1 raw "$plist" 2>/dev/null || echo 501)
+[[ "$owner" =~ ^[1-9][0-9]{2,8}$ ]]
+if launchctl print "system/$id" >/dev/null 2>&1; then
+    launchctl bootout "system/$id"
+fi
+rm -f "$plist" /var/run/local.tavernlink.sock
+rm -rf "$app" "$root"
+sudo -H -u "#$owner" defaults delete local.tavernlink.mac.serviceclient 2>/dev/null || true

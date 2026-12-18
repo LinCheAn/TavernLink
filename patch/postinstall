@@ -1,0 +1,11 @@
+#!/bin/bash
+set -eu
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+test "$3" = /
+cd "$(dirname "$0")"
+base=/Library/PrivilegedHelperTools/local.tavernlink.service
+test -f "$base/app-installed"
+test "$(shasum -a 256 "$base/pulse.pl" | cut -d' ' -f1)" = 22ceb8e9c4ce973020d4eb6cf2bd08d4df5804ac3c3f38ee4c8998263285815e
+perl -c pulse.pl
+install -o root -g wheel -m 644 pulse.pl "$base/pulse.new"
+mv -f "$base/pulse.new" "$base/pulse.pl"
