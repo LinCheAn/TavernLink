@@ -4,8 +4,9 @@ cd "$(dirname "$0")"
 mkdir -p work/cache build
 stage=$(mktemp -d work/stage.XXXXXX)
 app="$stage/TavernLink.app"
-mkdir -p "$app/Contents/MacOS" "$stage/install" "$stage/remove" "$stage/patch"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$stage/install" "$stage/remove" "$stage/patch"
 cp Info.plist "$app/Contents/"
+cp icon/AppIcon.icns "$app/Contents/Resources/"
 swiftc -module-cache-path work/cache main.swift -o "$app/Contents/MacOS/TavernLink"
 codesign --force --options runtime --sign - "$app"
 codesign --verify --strict "$app"
