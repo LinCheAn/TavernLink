@@ -8,15 +8,23 @@ TavernLink 是一款 macOS 快速拔線工具，專為《爐石戰記》英雄�
 
 ## 下載與安裝
 
-適用於 Apple Silicon Mac。安裝包未經 Apple 公證或 Developer ID 簽署，macOS 可能阻擋開啟。可在[發布頁面](https://github.com/LinCheAn/TavernLink/releases/tag/v0.3.1)核對 SHA-256，或依下方說明自行建置。
+適用於 Apple Silicon Mac。安裝包未經 Apple 公證或 Developer ID 簽署，macOS 可能阻擋開啟。可在[發布頁面](https://github.com/LinCheAn/TavernLink/releases/tag/v0.3.2)核對 SHA-256，或依下方說明自行建置。
 
 > **使用風險**　這是非官方工具。中斷對戰可能導致重連失敗、輸掉對戰或帳號遭處分。請先確認遊戲規範。安裝會加入常駐的系統管理員服務。套用暫時規則時會啟用 PF，系統已有的其他規則也可能同時生效。
 
 ### 首次安裝
 
-1. 用平常玩爐石的 Mac 帳號登入，下載完整安裝包 [TavernLink-install-0.3.1-arm64.pkg](https://github.com/LinCheAn/TavernLink/releases/download/v0.3.1/TavernLink-install-0.3.1-arm64.pkg)。
+1. 用平常玩爐石的 Mac 帳號登入，下載完整安裝包 [TavernLink-install-0.3.2-arm64.pkg](https://github.com/LinCheAn/TavernLink/releases/download/v0.3.2/TavernLink-install-0.3.2-arm64.pkg)。
 2. 按兩下安裝包，依照 macOS 提示授權安裝背景服務。
 3. 從「應用程式」開啟 TavernLink。之後每次開啟都會自動連上服務，無須再次授權。
+
+### 從 v0.3.x 升級
+
+v0.3.2 新增 App 圖示，拔線功能與 v0.3.1 相同。已安裝 v0.3.1 且不需要新圖示的使用者可以不升級。
+
+1. 從選單列結束快連。
+2. 執行下方「解除安裝 v0.3.x」的移除工具。偏好設定會一併清除，按鈕位置需重新調整。
+3. 按照上方「首次安裝」的步驟安裝完整版本。安裝程式不會覆蓋舊版，請務必先移除。
 
 ### 從 v0.2.x 升級（含 v0.2.1）
 
@@ -25,17 +33,17 @@ TavernLink 是一款 macOS 快速拔線工具，專為《爐石戰記》英雄�
 3. 按照上方「首次安裝」的步驟安裝完整版本。**從 v0.2.x 升級不需要下載 patch。**
 
 <details>
-<summary>已安裝 v0.3.0 的使用者</summary>
+<summary>已安裝 v0.3.0，只想更新背景腳本</summary>
 
 若你已安裝 v0.3.0 的常駐服務，且尚未套用 v0.3.1 更新，請結束快連，執行 [TavernLink-patch-0.3.1-arm64.pkg](https://github.com/LinCheAn/TavernLink/releases/download/v0.3.1/TavernLink-patch-0.3.1-arm64.pkg)，再重新開啟 TavernLink。
 
-這個更新包只替換背景腳本，App 仍會顯示 v0.3.0。已套用更新或已完整安裝 v0.3.1 的使用者無須再執行。
+這個更新包只替換背景腳本，App 仍會顯示 v0.3.0。已套用更新或已完整安裝 v0.3.1 以上版本的使用者無須再執行。
 
 </details>
 
 ### 解除安裝 v0.3.x
 
-先從選單列結束快連，再執行 [TavernLink-remove-0.3.1-arm64.pkg](https://github.com/LinCheAn/TavernLink/releases/download/v0.3.1/TavernLink-remove-0.3.1-arm64.pkg)。移除工具會刪除主程式、常駐服務和偏好設定。只想暫時關閉快連時，從選單列結束即可。
+先從選單列結束快連，再執行 [TavernLink-remove-0.3.2-arm64.pkg](https://github.com/LinCheAn/TavernLink/releases/download/v0.3.2/TavernLink-remove-0.3.2-arm64.pkg)。移除工具會刪除主程式、常駐服務和偏好設定。只想暫時關閉快連時，從選單列結束即可。
 
 ## 使用
 

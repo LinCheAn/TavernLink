@@ -195,7 +195,7 @@ class Controller:NSObject,NSApplicationDelegate {
     }
     var hidden=false
     func applicationDidFinishLaunching(_ n:Notification) {
-        item.button?.title="⚡︎ 快連 0.3.1"
+        item.button?.title="⚡︎ 快連 0.3.2"
         let menu=NSMenu()
         menu.addItem(status)
         menu.addItem(.separator())

@@ -5,7 +5,7 @@
 <key>CFBundleIdentifier</key><string>local.tavernlink.mac.serviceclient</string>
 <key>CFBundleName</key><string>TavernLink</string>
 <key>CFBundleVersion</key><string>1</string>
-<key>CFBundleShortVersionString</key><string>0.3.1</string>
+<key>CFBundleShortVersionString</key><string>0.3.2</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LSUIElement</key><true/>
 </dict></plist>

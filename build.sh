@@ -24,5 +24,5 @@ for item in install patch remove; do
     bash -n "$item/postinstall"
     /usr/bin/install -m 755 "$item/postinstall" "$stage/$item/postinstall"
     if [ "$item" != remove ]; then cp helper.pl "$stage/$item/pulse.pl"; fi
-    pkgbuild --nopayload --scripts "$stage/$item" --identifier "local.tavernlink.$item" --version 0.3.1 "build/TavernLink-$item-0.3.1-$(uname -m).pkg"
+    pkgbuild --nopayload --scripts "$stage/$item" --identifier "local.tavernlink.$item" --version 0.3.2 "build/TavernLink-$item-0.3.2-$(uname -m).pkg"
 done
