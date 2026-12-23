@@ -15,6 +15,8 @@ test "${#hash}" = 40
 clang -Wall -Werror -fobjc-arc -framework Foundation -framework Security -DCLIENT_HASH=\"$hash\" daemon.m -o "$stage/install/listener"
 codesign --force --options runtime --sign - "$stage/install/listener"
 ditto -c -k --norsrc --keepParent "$app" "$stage/install/app.zip"
+# Only the zipped copy is packaged; a loose .app would show up as a duplicate in Spotlight.
+rm -r "$app"
 cp install/*.plist "$stage/install/"
 perl -c helper.pl
 for item in install patch remove; do
